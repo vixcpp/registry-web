@@ -18,7 +18,7 @@ const hiddenPackages = ref<HiddenPackage[]>([])
 const activePublisher = ref('')
 const loading = ref(false), busy = ref(false), error = ref(''), notice = ref(''), newToken = ref('')
 const publisherName = ref(''), publisherKind = ref<'personal' | 'organization'>('personal')
-const inviteGithubId = ref(''), inviteRole = ref('member')
+const inviteGithubUsername = ref(''), inviteRole = ref('member')
 const tokenName = ref(''), tokenPackage = ref(''), tokenDays = ref(30)
 const adminPublisher = ref('')
 const moderationPublisher = ref(''), moderationPackage = ref(''), moderationReason = ref('')
@@ -93,11 +93,20 @@ function savePublisherProfile() {
   void action(() => mutation(`/api/v1/publishers/${activePublisher.value}`, 'PUT',
     { description: publisherDescription.value }, account.value!.csrf_token), 'Publisher profile updated.')
 }
-function invite() {
+async function invite() {
   if (!account.value || !activePublisher.value) return
-  void action(() => mutation(`/api/v1/publishers/${activePublisher.value}/invitations`, 'POST',
-    { github_id: Number(inviteGithubId.value), role: inviteRole.value }, account.value!.csrf_token),
-    'Invitation created.')
+  busy.value = true; error.value = ''; notice.value = ''
+  try {
+    const resolved = await mutation<{ github_username: string }>(
+      `/api/v1/publishers/${activePublisher.value}/invitations`, 'POST',
+      { github_username: inviteGithubUsername.value.trim(), role: inviteRole.value }, account.value.csrf_token)
+    notice.value = `Invitation sent to @${resolved.github_username}.`
+    inviteGithubUsername.value = ''
+    await load()
+  } catch (cause) {
+    if (cause instanceof ApiError && cause.status === 401) await refreshSession()
+    error.value = cause instanceof Error ? cause.message : 'Invitation failed'
+  } finally { busy.value = false }
 }
 function setRole(member: Member, role: string) {
   if (!account.value) return
@@ -158,7 +167,7 @@ function setVisibility(publisher: string, packageName: string, hidden: boolean, 
   <div v-if="sessionReady && !account" class="notice"><p>Sign in with GitHub to manage packages.</p><a class="button" :href="API_ORIGIN + '/auth/github/start'">Sign in with GitHub</a></div>
   <template v-if="account">
     <div v-if="error" class="notice error" role="alert">{{ error }}</div><div v-if="notice" class="notice success" role="status">{{ notice }}</div>
-    <section class="section account-overview"><div><p class="eyebrow">Account</p><h2>{{ account.display_name || account.login }}</h2><p class="muted">@{{ account.login }} · GitHub ID {{ account.github_id }}</p></div><img v-if="avatar" :src="avatar" alt="" width="56" height="56" /></section>
+    <section class="section account-overview"><div><p class="eyebrow">Account</p><h2>{{ account.display_name || account.login }}</h2><p class="muted">@{{ account.login }}</p></div><img v-if="avatar" :src="avatar" alt="" width="56" height="56" /></section>
     <div class="dashboard-grid">
       <div>
         <section class="section"><div class="section-heading"><h2>Publishers</h2><span class="muted">{{ publishers.length }}</span></div>
@@ -167,7 +176,7 @@ function setVisibility(publisher: string, packageName: string, hidden: boolean, 
         </section>
         <section v-if="selected" class="section"><h2>{{ selected.name }} packages</h2><PackageList v-if="packages?.packages.length" :packages="packages.packages" /><p v-else class="muted">No published packages.</p><RouterLink :to="`/publishers/${selected.name}`">View public profile →</RouterLink><form v-if="selected.role === 'owner'" class="stacked-form" @submit.prevent="savePublisherProfile"><label>Public description <textarea v-model="publisherDescription" maxlength="2000" rows="3" placeholder="Describe this publisher"></textarea></label><button class="button" :disabled="busy">Save profile</button></form></section>
         <section v-if="selected" class="section"><h2>Members</h2><ul class="simple-list"><li v-for="member in members" :key="member.id"><span>{{ member.login }} <small class="muted">{{ member.role }}</small></span><div v-if="selected.role === 'owner'"><select :value="member.role" :aria-label="`Role for ${member.login}`" @change="setRole(member, ($event.target as HTMLSelectElement).value)"><option value="owner">Owner</option><option value="maintainer">Maintainer</option><option value="member">Member</option></select> <button class="text-button" @click="removeMember(member)">Remove</button></div></li></ul>
-          <form v-if="selected.role === 'owner'" class="stacked-form" @submit.prevent="invite"><h3>Invite by immutable GitHub ID</h3><label>GitHub account ID <input v-model="inviteGithubId" type="number" min="1" required /></label><label>Role <select v-model="inviteRole"><option value="member">Member</option><option value="maintainer">Maintainer</option></select></label><button class="button" :disabled="busy">Create invitation</button></form>
+          <form v-if="selected.role === 'owner'" class="stacked-form" @submit.prevent="invite"><h3>Invite a member</h3><label>GitHub username <input v-model="inviteGithubUsername" required maxlength="39" autocomplete="off" placeholder="username" /></label><label>Role <select v-model="inviteRole"><option value="member">Member</option><option value="maintainer">Maintainer</option></select></label><button class="button" :disabled="busy">Send invitation</button></form>
         </section>
         <section class="section"><h2>Invitations</h2><ul v-if="invitations.length" class="simple-list"><li v-for="invitation in invitations" :key="invitation.id"><span>{{ invitation.publisher }} · {{ invitation.role }}</span><button class="button small" :disabled="busy" @click="action(() => mutation(`/api/v1/invitations/${invitation.id}/accept`, 'POST', {}, account!.csrf_token), 'Invitation accepted.')">Accept</button></li></ul><p v-else class="muted">No pending invitations.</p></section>
       </div>
@@ -179,6 +188,6 @@ function setVisibility(publisher: string, packageName: string, hidden: boolean, 
         <section class="section"><h2>Sessions</h2><ul class="simple-list"><li v-for="session in sessions" :key="session.id"><span>{{ session.current ? 'This browser' : 'Other session' }}<small class="muted">Started {{ formatDate(session.created_at) }} · expires {{ formatDate(session.expires_at) }}</small></span><button class="text-button" @click="revokeSession(session)">Revoke</button></li></ul></section>
       </div>
     </div>
-    <section v-if="account.administrator" class="section"><p class="eyebrow">Restricted</p><h2>Administration</h2><div class="dashboard-grid"><div><h3>Accounts</h3><ul class="simple-list"><li v-for="user in adminAccounts" :key="user.id"><span>{{ user.login }} <small class="muted">ID {{ user.github_id }} · {{ user.suspended ? 'suspended' : 'active' }}</small></span><button class="text-button" :disabled="user.id === account.id" @click="suspendAccount(user)">{{ user.suspended ? 'Restore' : 'Suspend' }}</button></li></ul></div><div><h3>Publisher status</h3><form class="stacked-form" @submit.prevent><label>Publisher name <input v-model="adminPublisher" required /></label><div class="action-row"><button class="button secondary" :disabled="!adminPublisher" @click="suspendPublisher(true)">Suspend</button><button class="button secondary" :disabled="!adminPublisher" @click="suspendPublisher(false)">Restore</button></div></form><h3>Recent audit</h3><ul class="simple-list"><li v-for="event in audit" :key="event.id"><span>{{ event.action }} · {{ event.subject }}<small class="muted">{{ formatDate(event.at) }}</small></span></li></ul></div></div><div class="section"><h3>Package discovery moderation</h3><p class="muted">Hiding removes a package from public discovery. Signed versions and digest URLs remain immutable and accessible for existing locks.</p><form class="stacked-form" @submit.prevent="setVisibility(moderationPublisher, moderationPackage, true, moderationReason)"><label>Publisher <input v-model="moderationPublisher" required /></label><label>Package <input v-model="moderationPackage" required /></label><label>Reason <input v-model="moderationReason" required maxlength="500" /></label><button class="button" :disabled="busy">Hide package</button></form><ul class="simple-list"><li v-for="item in hiddenPackages" :key="item.publisher + '/' + item.package"><span>{{ item.publisher }}/{{ item.package }}<small class="muted">{{ item.reason }}</small></span><button class="text-button" @click="setVisibility(item.publisher, item.package, false, '')">Restore</button></li></ul></div></section>
+    <section v-if="account.administrator" class="section"><p class="eyebrow">Restricted</p><h2>Administration</h2><div class="dashboard-grid"><div><h3>Accounts</h3><ul class="simple-list"><li v-for="user in adminAccounts" :key="user.id"><span>{{ user.login }} <small class="muted">{{ user.suspended ? 'suspended' : 'active' }}</small></span><button class="text-button" :disabled="user.id === account.id" @click="suspendAccount(user)">{{ user.suspended ? 'Restore' : 'Suspend' }}</button></li></ul></div><div><h3>Publisher status</h3><form class="stacked-form" @submit.prevent><label>Publisher name <input v-model="adminPublisher" required /></label><div class="action-row"><button class="button secondary" :disabled="!adminPublisher" @click="suspendPublisher(true)">Suspend</button><button class="button secondary" :disabled="!adminPublisher" @click="suspendPublisher(false)">Restore</button></div></form><h3>Recent audit</h3><ul class="simple-list"><li v-for="event in audit" :key="event.id"><span>{{ event.action }} · {{ event.subject }}<small class="muted">{{ formatDate(event.at) }}</small></span></li></ul></div></div><div class="section"><h3>Package discovery moderation</h3><p class="muted">Hiding removes a package from public discovery. Signed versions and digest URLs remain immutable and accessible for existing locks.</p><form class="stacked-form" @submit.prevent="setVisibility(moderationPublisher, moderationPackage, true, moderationReason)"><label>Publisher <input v-model="moderationPublisher" required /></label><label>Package <input v-model="moderationPackage" required /></label><label>Reason <input v-model="moderationReason" required maxlength="500" /></label><button class="button" :disabled="busy">Hide package</button></form><ul class="simple-list"><li v-for="item in hiddenPackages" :key="item.publisher + '/' + item.package"><span>{{ item.publisher }}/{{ item.package }}<small class="muted">{{ item.reason }}</small></span><button class="text-button" @click="setVisibility(item.publisher, item.package, false, '')">Restore</button></li></ul></div></section>
   </template>
 </template>
