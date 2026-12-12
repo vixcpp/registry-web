@@ -12,13 +12,16 @@ export interface Dependency {
 }
 export interface PackageVersion {
   version: string; content_id: string; published_at: number | null
+  state: 'published' | 'deprecated' | 'yanked' | 'revoked'; reason: string | null
   downloads: number; dependencies: Dependency[]
   description: string | null; readme: string | null; license_text: string | null
+  license: string | null; repository: string | null; homepage: string | null; keywords: string[]
 }
 export interface PackageDetails {
   publisher: string; name: string; identity: string; latest_version: string
   description: string | null; readme: string | null; license: string | null
   license_text?: string; repository: string | null; versions: PackageVersion[]
+  homepage: string | null; keywords: string[]
   downloads: number; downloads_7d: number; downloads_30d: number
   download_history: { day: number; count: number }[]
   publisher_profile?: { kind: string; description: string }
