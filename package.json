@@ -1,15 +1,12 @@
 {
   "name": "registry-web",
-  "version": "1.0.0",
-  "description": "The web interface for the Vix registry.",
-  "main": "vite.config.mjs",
+  "version": "0.1.0",
+  "description": "Public frontend for the official Vix Registry",
   "scripts": {
-    "registry:build": "node tools/build_registry_index.mjs",
-    "dev": "npm run registry:build && vite",
-    "build": "npm run registry:build && vite build",
-    "vercel:build": "VIX_REGISTRY_SOURCE=remote npm run registry:build && vite build",
-    "preview": "vite preview",
-    "deploy": "npm run build && node scripts/deploy.mjs"
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "vercel:build": "npm run build",
+    "preview": "vite preview"
   },
   "repository": {
     "type": "git",
@@ -26,12 +23,13 @@
   "dependencies": {
     "dompurify": "^3.4.1",
     "marked": "^18.0.2",
-    "shiki": "^4.0.2",
     "vue": "^3.5.33",
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.6",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.1.0"
   }
 }

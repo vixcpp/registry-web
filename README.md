@@ -1,2 +1,41 @@
-# registry-web
-The web interface for the Vix registry.
+# Vix Registry frontend
+
+A new TypeScript/Vue frontend for the official Vix Registry. The application reads live data from the Registry API; it contains no mock packages, users or download counts. It is ready for local integration and a Vercel build, but the public service has not been deployed.
+
+## Pages
+
+- Home: live Registry totals, popular packages and recent publications.
+- Package listing: search, sorting and pagination.
+- Package and version details: verified README text, dependencies, installation command, versions and per-day download history.
+- Publisher profiles: public information and packages.
+- GitHub-only dashboard: publisher creation, member invitations and roles, package list, scoped tokens, active sessions and account settings.
+- CLI authorization: review and explicitly approve or deny the exact pending publication.
+- Restricted administration: account and publisher suspension, discovery moderation and audit events.
+- Documentation: package installation, manifests, publishing, versions, publishers, CI tokens, private Registries and counting semantics.
+
+Package README Markdown is rendered through `marked` and sanitized with DOMPurify. Raw HTML forms, scripts, iframes, images and embeds are removed. The browser never receives GitHub OAuth credentials or signing keys. Sessions are host-only HttpOnly cookies managed by the API; mutations send a CSRF header and the browser's Origin.
+
+## Build
+
+```sh
+npm ci
+npm run build
+```
+
+The build typechecks with `vue-tsc` and produces static files under `dist/`. Set `VITE_REGISTRY_API_URL=https://api.registry.vixcpp.com` in the Vercel production environment. This value is public client configuration, not a secret. The frontend's `vercel.json` includes SPA routing and response headers. Add `registry.vixcpp.com` as a custom domain in Vercel and use the exact DNS record it provides.
+
+## Local HTTPS development
+
+The API requires an HTTPS frontend origin for secure same-site cookies. Run Vite with a locally trusted certificate and a matching isolated Registry configuration:
+
+```sh
+VIX_REGISTRY_WEB_CERT=/path/to/localhost.pem \
+VIX_REGISTRY_WEB_KEY=/path/to/localhost.key \
+VITE_REGISTRY_API_URL=https://localhost:8443 npm run dev
+```
+
+Configure the backend with `public-origin = "https://localhost:5173"` and `api-origin = "https://localhost:8443"`. Trust the local certificate in the test browser. The OAuth fixture overrides are permitted only in backend development mode; production requires the real GitHub app and exact public origins.
+
+The production content security policy allows the official API origin. Preview deployments with another API origin need a separately reviewed CSP and API origin configuration; production credentials should not be used in previews by default.
+
+The build copies public branding assets from `static/`. The previous site's ignored generated package index remains in the local `public/` directory for workspace preservation, but Vite does not package or serve it.
