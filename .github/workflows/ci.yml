@@ -1,0 +1,25 @@
+name: Registry web CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies and audit advisories
+        run: npm ci --audit=true
+      - name: Exercise security-sensitive URL contract
+        run: npm test
+      - name: Typecheck and build production bundle
+        run: npm run build

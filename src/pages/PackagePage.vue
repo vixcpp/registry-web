@@ -5,6 +5,7 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { api, formatDate, mutation, type PackageDetails, type PackageVersion, type Publisher } from '../api'
 import { account } from '../session'
+import { safeExternalUrl } from '../links'
 
 const route = useRoute()
 const details = ref<PackageDetails | null>(null)
@@ -43,6 +44,8 @@ const renderedReadme = computed(() => selected.value?.readme ?
     { USE_PROFILES: { html: true }, FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'img', 'form'] }) : '')
 const history = computed(() => [...(details.value?.download_history || [])].reverse())
 const maxHistory = computed(() => Math.max(1, ...history.value.map(item => item.count)))
+const repositoryUrl = computed(() => safeExternalUrl(selected.value?.repository))
+const homepageUrl = computed(() => safeExternalUrl(selected.value?.homepage))
 async function copyInstall() {
   try { await navigator.clipboard.writeText(install.value); copied.value = true; setTimeout(() => { copied.value = false }, 2000) }
   catch { copied.value = false }
@@ -85,7 +88,7 @@ async function changeLifecycle() {
         <section v-if="canManage && selected.state !== 'revoked'" class="section"><h2>Version status</h2><form class="stacked-form" @submit.prevent="changeLifecycle"><label>Status <select v-model="lifecycleState"><option value="published">Published</option><option value="deprecated">Deprecated</option><option value="yanked">Yanked</option><option v-if="account?.administrator" value="revoked">Revoked</option></select></label><label>Reason <input v-model="lifecycleReason" maxlength="500" required /></label><button class="button" :disabled="lifecycleBusy">Update status</button></form><p v-if="lifecycleMessage" role="status">{{ lifecycleMessage }}</p></section>
       </div>
       <aside class="detail-side">
-        <section><h2>Package</h2><dl><dt>Publisher</dt><dd><RouterLink :to="`/publishers/${details.publisher}`">{{ details.publisher }}</RouterLink></dd><dt>License</dt><dd><a v-if="selected.license" href="https://spdx.org/licenses/" rel="noopener noreferrer" target="_blank">{{ selected.license }} ↗</a><span v-else>{{ selected.license_text ? 'License file available' : 'Not provided' }}</span></dd><dt>Source</dt><dd><a v-if="selected.repository?.startsWith('https://') || selected.repository?.startsWith('http://')" :href="selected.repository" rel="noopener noreferrer" target="_blank">Repository ↗</a><span v-else>Not provided</span></dd><template v-if="selected.homepage"><dt>Homepage</dt><dd><a :href="selected.homepage" rel="noopener noreferrer" target="_blank">Website ↗</a></dd></template><template v-if="selected.keywords.length"><dt>Keywords</dt><dd>{{ selected.keywords.join(', ') }}</dd></template></dl><details v-if="selected.license_text" class="section"><summary>View license text</summary><pre>{{ selected.license_text }}</pre></details></section>
+        <section><h2>Package</h2><dl><dt>Publisher</dt><dd><RouterLink :to="`/publishers/${details.publisher}`">{{ details.publisher }}</RouterLink></dd><dt>License</dt><dd><a v-if="selected.license" href="https://spdx.org/licenses/" rel="noopener noreferrer" target="_blank">{{ selected.license }} ↗</a><span v-else>{{ selected.license_text ? 'License file available' : 'Not provided' }}</span></dd><dt>Source</dt><dd><a v-if="repositoryUrl" :href="repositoryUrl" rel="noopener noreferrer" target="_blank">Repository ↗</a><span v-else>Not provided</span></dd><template v-if="selected.homepage"><dt>Homepage</dt><dd><a v-if="homepageUrl" :href="homepageUrl" rel="noopener noreferrer" target="_blank">Website ↗</a><span v-else>Unavailable</span></dd></template><template v-if="selected.keywords.length"><dt>Keywords</dt><dd>{{ selected.keywords.join(', ') }}</dd></template></dl><details v-if="selected.license_text" class="section"><summary>View license text</summary><pre>{{ selected.license_text }}</pre></details></section>
         <section><h2>Downloads</h2><dl><dt>All time</dt><dd>{{ details.downloads.toLocaleString() }}</dd><dt>Last 7 days</dt><dd>{{ details.downloads_7d.toLocaleString() }}</dd><dt>Last 30 days</dt><dd>{{ details.downloads_30d.toLocaleString() }}</dd></dl>
           <div v-if="history.length" class="history-chart" role="img" :aria-label="`Daily downloads for ${details.identity}`"><div v-for="day in history" :key="day.day" class="history-bar" :style="{ height: `${Math.max(3, day.count / maxHistory * 100)}%` }" :title="`${new Date(day.day * 86400000).toLocaleDateString()}: ${day.count} downloads`"></div></div>
           <p v-else class="muted">No completed downloads recorded.</p>
