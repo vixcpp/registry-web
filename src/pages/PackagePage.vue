@@ -23,17 +23,21 @@ watch(() => route.fullPath, async () => {
   const name = encodeURIComponent(String(route.params.package))
   try {
     details.value = await api<PackageDetails>(`/api/v1/catalog/${publisher}/${name}`)
-    canManage.value = false
-    if (account.value) {
-      try {
-        const memberships = await api<{ publishers: Publisher[] }>('/api/v1/publishers')
-        canManage.value = account.value.administrator || memberships.publishers.some(item =>
-          item.name === String(route.params.publisher) && (item.role === 'owner' || item.role === 'maintainer'))
-      } catch { canManage.value = false }
-    }
   }
   catch (cause) { error.value = cause instanceof Error ? cause.message : 'Package unavailable' }
   finally { loading.value = false }
+}, { immediate: true })
+watch([account, details], async ([current, loaded], _previous, onCleanup) => {
+  canManage.value = false
+  if (!current || !loaded) return
+  if (current.administrator) { canManage.value = true; return }
+  let cancelled = false
+  onCleanup(() => { cancelled = true })
+  try {
+    const memberships = await api<{ publishers: Publisher[] }>('/api/v1/publishers')
+    if (!cancelled) canManage.value = memberships.publishers.some(item =>
+      item.name === loaded.publisher && (item.role === 'owner' || item.role === 'maintainer'))
+  } catch { if (!cancelled) canManage.value = false }
 }, { immediate: true })
 const selected = computed<PackageVersion | null>(() => details.value?.versions.find(
   item => item.version === (route.params.version || details.value?.latest_version)) || null)
@@ -67,6 +71,7 @@ async function changeLifecycle() {
 <template>
   <p v-if="loading" role="status">Loading package…</p>
   <div v-else-if="error" class="notice error" role="alert">{{ error }}</div>
+  <div v-else-if="!selected" class="notice" role="status">This package version is unavailable.</div>
   <template v-else-if="details && selected">
     <section class="page-heading package-heading">
       <p class="eyebrow"><RouterLink :to="`/publishers/${details.publisher}`">{{ details.publisher }}</RouterLink> / Package</p>
