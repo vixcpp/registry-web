@@ -13,16 +13,17 @@ A new TypeScript/Vue frontend for the official Vix Registry. The application rea
 - Restricted administration: account and publisher suspension, discovery moderation and audit events.
 - Documentation: package installation, manifests, publishing, versions, publishers, CI tokens, private Registries and counting semantics.
 
-Package README Markdown is rendered through `marked` and sanitized with DOMPurify. Raw HTML forms, scripts, iframes, images and embeds are removed. The browser never receives GitHub OAuth credentials or signing keys. Sessions are host-only HttpOnly cookies managed by the API; mutations send a CSRF header and the browser's Origin.
+Package README Markdown is rendered through `marked` and sanitized with DOMPurify. Raw HTML forms, scripts, iframes, images and embeds are removed. Package homepage and repository links are restricted to ordinary HTTP(S) URLs without embedded credentials. The browser never receives GitHub OAuth credentials or signing keys. Sessions are host-only HttpOnly cookies managed by the API; mutations send a CSRF header and the browser's Origin.
 
 ## Build
 
 ```sh
 npm ci
+npm test
 npm run build
 ```
 
-The build typechecks with `vue-tsc` and produces static files under `dist/`. Set `VITE_REGISTRY_API_URL=https://api.registry.vixcpp.com` in the Vercel production environment. This value is public client configuration, not a secret. The frontend's `vercel.json` includes SPA routing and response headers. Add `registry.vixcpp.com` as a custom domain in Vercel and use the exact DNS record it provides.
+The test checks external link safety; the build typechecks with `vue-tsc` and produces static files under `dist/`. The lockfile is refreshed to current compatible Vue, DOMPurify and Vite patch releases. CI runs locked installation, tests and production build. Set `VITE_REGISTRY_API_URL=https://api.registry.vixcpp.com` in the Vercel production environment. This value is public client configuration, not a secret. The frontend's `vercel.json` includes SPA routing and response headers. Add `registry.vixcpp.com` as a custom domain in Vercel and use the exact DNS record it provides.
 
 ## Local HTTPS development
 
