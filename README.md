@@ -37,6 +37,8 @@ VITE_REGISTRY_API_URL=https://localhost:8443 npm run dev
 
 Configure the backend with `public-origin = "https://localhost:5173"` and `api-origin = "https://localhost:8443"`. Trust the local certificate in the test browser. The OAuth fixture overrides are permitted only in backend development mode; production requires the real GitHub app and exact public origins.
 
+The same certificate variables also enable HTTPS for `npm run preview`. Build with the intended `VITE_REGISTRY_API_URL` first, then preview the generated bundle on the port configured as the backend's `public-origin`. The Registry integration fixture uses this production bundle so it tests rendered browser behavior without Vite development transforms.
+
 The production content security policy allows the official API origin. Preview deployments with another API origin need a separately reviewed CSP and API origin configuration; production credentials should not be used in previews by default.
 
 The build copies public branding assets from `static/`. The previous site's ignored generated package index remains in the local `public/` directory for workspace preservation, but Vite does not package or serve it.
