@@ -1,56 +1,71 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
-import { useRoute } from 'vue-router'
-import pages from '../seo-pages.json'
+import { computed, nextTick, ref, watchEffect } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { chapters, pages, pageFor, pagePath } from '../docs/content'
+import { renderDoc } from '../docs/render'
 import { setRouteSeoData } from '../seo'
-const route = useRoute()
-const topics: Record<string, { title: string; paragraphs: string[]; code?: string }> = {
-  overview: { title: 'Use the Registry', paragraphs: [
-    'Vix verifies signed Registry metadata and package content before native compilation. Git packages remain supported in the same dependency graph.',
-    'Choose a topic to get started.' ] },
-  install: { title: 'Install packages', paragraphs: [
-    'Add a package from a native Vix project. With no version option, Vix selects the highest stable release and declares a compatible requirement. Commit vix.lock for reproducibility.',
-    'Use --version exact=1.2.3 for an exact release. vix install --offline reuses previously verified content.' ],
-    code: 'vix add publisher/package\nvix build\nvix install --offline' },
-  library: { title: 'Create a native library', paragraphs: [
-    'Define a native library target in vix.toml. Export it in vix.package.toml. Include a README and a license file when available.' ],
-    code: 'format = 1\n[package]\nsource = "registry"\nregistry = "vix"\npublisher = "your-publisher"\nname = "your-library"\nversion = "1.0.0"\n[integration]\ntype = "native-vix"\ninclude-roots = ["include"]\n[[exports]]\nname = "core"\nproject-target = "your-library-core"' },
-  publish: { title: 'Publish a package', paragraphs: [
-    'Run vix publish from a project with a valid Registry package contract. For the official Registry, Vix prints a browser URL and short code. Sign in with GitHub, review the exact publisher, package, version and content digest, then explicitly approve or deny.',
-    'Owners and maintainers may publish. An identical repeated publication is idempotent; a different artifact cannot replace an existing version.' ],
-    code: 'vix publish' },
-  versions: { title: 'Versions and locks', paragraphs: [
-    'The Registry stores immutable version content. Vix verifies Ed25519 signed metadata and the canonical content digest. Compatible requirements may move to a newer compatible release when updated; exact requirements stay pinned.' ],
-    code: 'vix add publisher/package --version exact=1.2.3\nvix update\nvix install --offline' },
-  publishers: { title: 'Publishers and organizations', paragraphs: [
-    'Package identities use publisher/package. Claim a personal publisher with your current GitHub login, or create an organization publisher in the dashboard.',
-    'Owners manage roles. Maintainers may publish and create scoped tokens. Members may view membership. A GitHub name alone never grants ownership of an existing Registry publisher.' ] },
-  ci: { title: 'CI publication tokens', paragraphs: [
-    'Create a named, expiring token in the dashboard. Restrict it to a publisher or one package. Store its one-time value in a repository secret; CI never waits for browser authorization.',
-    'This example uses a self-hosted GitHub Actions runner with a verified Vix installation. Add VIX_REGISTRY_TOKEN as a repository secret. A hosted runner must first install a trusted Vix distribution.' ],
-    code: 'name: Publish package\non:\n  workflow_dispatch:\njobs:\n  publish:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Publish\n        env:\n          VIX_REGISTRY_TOKEN: ${' + '{ secrets.VIX_REGISTRY_TOKEN }}\n          CI: true\n        run: vix publish' },
-  private: { title: 'Private Registries', paragraphs: [
-    'Existing private Registry routing and token publication remain supported. Configure the HTTPS endpoint, authority ID and trusted Ed25519 public key in registries.toml. Configure publishing.toml with the endpoint and token environment variable.',
-    'Set VIX_REGISTRY_CONFIG and VIX_PUBLISH_CONFIG to explicit configuration files when needed. Do not disable TLS or signature verification.' ],
-    code: 'format = 1\n[registries.private]\nendpoint = "https://registry.internal.example"\ntoken_env = "PRIVATE_REGISTRY_TOKEN"' },
-  statistics: { title: 'Download statistics', paragraphs: [
-    'A download is counted after an attributed package-version artifact response completes successfully. Metadata requests, cache reuse, failures and incomplete transfers are excluded.',
-    'Shared content digests are attributed only through a package-version URL. Legacy digest-only requests are not counted. Downloads do not represent unique people or installations.' ] }
-}
-const active = computed(() => topics[String(route.params.topic || 'overview')])
+const route = useRoute(), router = useRouter()
+const mobileOpen = ref(false)
+const activeSlug = computed(() => String(route.params.topic || 'overview'))
+const page = computed(() => pageFor(activeSlug.value))
+const position = computed(() => pages.findIndex(item => item.slug === activeSlug.value))
+const rendered = computed(() => page.value ? renderDoc(page.value.source) : null)
+const toc = computed(() => rendered.value?.headings.filter(item => item.depth === 2 || item.depth === 3) || [])
 watchEffect(() => {
-  const topic = String(route.params.topic || 'overview')
-  const entry = (pages.docs as Record<string, { title: string; description: string }>)[topic]
-  setRouteSeoData(route.path, entry
-    ? { title: entry.title, description: entry.description, indexable: true }
+  const current = page.value
+  setRouteSeoData(route.path, current
+    ? { title: `${current.title} | Vix.cpp Registry Documentation`, description: current.summary, indexable: true }
     : { indexable: false })
+  mobileOpen.value = false
 })
+async function articleClick(event: MouseEvent) {
+  const element = event.target as HTMLElement
+  const button = element.closest<HTMLButtonElement>('button[data-copy-index]')
+  if (button) {
+    const index = Number(button.dataset.copyIndex), source = rendered.value?.code[index]
+    if (source === undefined) return
+    const label = button.getAttribute('aria-label') || 'Copy code'
+    try {
+      await navigator.clipboard.writeText(source)
+      button.textContent = 'Copied'
+      button.setAttribute('aria-label', 'Copied')
+      setTimeout(() => { if (button.isConnected) { button.textContent = 'Copy'; button.setAttribute('aria-label', label) } }, 1800)
+    } catch { button.textContent = 'Copy failed'; button.setAttribute('aria-label', 'Copy failed') }
+    return
+  }
+  const link = element.closest<HTMLAnchorElement>('a[href]')
+  if (!link || !link.getAttribute('href')?.startsWith('/docs')) return
+  event.preventDefault()
+  await router.push(link.pathname + link.hash)
+  if (link.hash) await nextTick(() => document.getElementById(decodeURIComponent(link.hash.slice(1)))?.scrollIntoView())
+}
 </script>
 
 <template>
-  <section class="page-heading"><p class="eyebrow">Reference</p><h1>Documentation</h1><p>Supported workflows for native Vix projects.</p></section>
-  <div class="docs-grid"><nav class="docs-nav" aria-label="Documentation topics"><RouterLink v-for="(entry, slug) in topics" :key="slug" :to="`/docs/${slug}`">{{ entry.title }}</RouterLink></nav>
-    <article class="docs-content" v-if="active"><h2>{{ active.title }}</h2><p v-for="paragraph in active.paragraphs" :key="paragraph">{{ paragraph }}</p><pre v-if="active.code"><code>{{ active.code }}</code></pre></article>
-    <article v-else class="docs-content"><h2>Topic not found</h2><RouterLink to="/docs">Documentation overview</RouterLink></article>
+  <div class="documentation">
+    <header class="docs-intro"><p class="docs-kicker">Vix.cpp Registry</p><p class="docs-site-title">Documentation</p><p>Learn to discover, use, publish and maintain native C++ packages.</p></header>
+    <button class="docs-mobile-toggle" type="button" :aria-expanded="mobileOpen" aria-controls="docs-sidebar" @click="mobileOpen = !mobileOpen">{{ mobileOpen ? 'Close topics' : 'Browse topics' }}</button>
+    <div class="docs-layout">
+      <aside id="docs-sidebar" class="docs-sidebar" :class="{ 'is-open': mobileOpen }">
+        <nav aria-label="Documentation chapters">
+          <section v-for="chapter in chapters" :key="chapter.title" class="docs-chapter">
+            <h2>{{ chapter.title }}</h2>
+            <RouterLink v-for="item in chapter.pages" :key="item.slug" :to="pagePath(item.slug)" :aria-current="item.slug === activeSlug ? 'page' : undefined" :class="{ active: item.slug === activeSlug }">{{ item.title }}</RouterLink>
+          </section>
+        </nav>
+      </aside>
+      <div class="docs-main">
+        <template v-if="page && rendered">
+          <div class="docs-breadcrumb"><RouterLink to="/docs">Documentation</RouterLink><span aria-hidden="true">/</span><span>{{ page.chapter }}</span></div>
+          <p class="docs-summary">{{ page.summary }}</p>
+          <nav v-if="toc.length >= 2" class="docs-toc" aria-label="On this page"><strong>On this page</strong><a v-for="heading in toc" :key="heading.id" :href="`#${heading.id}`" :class="{ nested: heading.depth === 3 }">{{ heading.label }}</a></nav>
+          <article class="docs-article" @click="articleClick" v-html="rendered.html"></article>
+          <nav class="docs-pagination" aria-label="Documentation pages"><RouterLink v-if="position > 0" :to="pagePath(pages[position - 1].slug)"><span>Previous</span>{{ pages[position - 1].title }}</RouterLink><span v-else></span><RouterLink v-if="position < pages.length - 1" :to="pagePath(pages[position + 1].slug)"><span>Next</span>{{ pages[position + 1].title }}</RouterLink></nav>
+        </template>
+        <article v-else class="docs-missing"><h2>Topic not found</h2><p>This documentation topic is unavailable.</p><RouterLink to="/docs">Return to the documentation overview</RouterLink></article>
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped src="../docs/docs.css"></style>

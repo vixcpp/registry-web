@@ -2,7 +2,7 @@
   "origin": "https://registry.vixcpp.com",
   "image": "/assets/vix-registry-social.png",
   "home": {
-    "title": "Vix.cpp Registry — C++ Package Registry",
+    "title": "Vix.cpp Registry \u2014 C++ Package Registry",
     "description": "Discover C++ packages, explore libraries, and manage package publishing with the official Vix.cpp Registry."
   },
   "browse": {
@@ -11,40 +11,64 @@
   },
   "docs": {
     "overview": {
-      "title": "Use the Registry | Vix.cpp Registry Documentation",
-      "description": "Learn how to use the official Vix.cpp Registry for native C++ packages."
+      "title": "Overview | Vix.cpp Registry Documentation",
+      "description": "Start here to understand packages, publishers and the Vix Toolchain."
     },
     "install": {
-      "title": "Install Packages | Vix.cpp Registry Documentation",
-      "description": "Add Registry packages to a native Vix.cpp project and work with verified package content."
+      "title": "Your first package | Vix.cpp Registry Documentation",
+      "description": "Build and run a project with a real Registry library."
     },
-    "library": {
-      "title": "Create a Native Library | Vix.cpp Registry Documentation",
-      "description": "Prepare a native C++ library and its package manifest for the Vix.cpp ecosystem."
+    "discover": {
+      "title": "Find packages | Vix.cpp Registry Documentation",
+      "description": "Search the catalog and assess package information."
     },
-    "publish": {
-      "title": "Publish a Package | Vix.cpp Registry Documentation",
-      "description": "Publish an immutable package version through the Vix.cpp CLI and Registry authorization workflow."
+    "dependencies": {
+      "title": "Manage dependencies | Vix.cpp Registry Documentation",
+      "description": "Add, install, update and remove dependencies."
     },
     "versions": {
-      "title": "Versions and Locks | Vix.cpp Registry Documentation",
-      "description": "Understand Registry package versions, exact requirements, compatible updates, and vix.lock."
+      "title": "Versions and locks | Vix.cpp Registry Documentation",
+      "description": "Understand selection, lockfiles, lifecycle and offline use."
+    },
+    "library": {
+      "title": "Create a library | Vix.cpp Registry Documentation",
+      "description": "Build a native library and declare its package exports."
+    },
+    "publish": {
+      "title": "Publish a release | Vix.cpp Registry Documentation",
+      "description": "Prepare, authorize and verify an immutable package version."
     },
     "publishers": {
-      "title": "Publishers and Organizations | Vix.cpp Registry Documentation",
-      "description": "Learn how publisher identities, organizations, members, and roles work in the Vix.cpp Registry."
+      "title": "Publishers and roles | Vix.cpp Registry Documentation",
+      "description": "Create namespaces, invite members and manage permissions."
     },
     "ci": {
-      "title": "CI Publication Tokens | Vix.cpp Registry Documentation",
-      "description": "Use scoped, expiring Registry tokens for authorized package publication in CI."
+      "title": "CI and access tokens | Vix.cpp Registry Documentation",
+      "description": "Use scoped publication tokens in automation."
+    },
+    "security": {
+      "title": "Trust and integrity | Vix.cpp Registry Documentation",
+      "description": "Understand authenticated metadata, content verification and revocation."
     },
     "private": {
       "title": "Private Registries | Vix.cpp Registry Documentation",
-      "description": "Configure trusted private Registry endpoints and package publication for Vix.cpp."
+      "description": "Configure separate routing, trust and publication settings."
     },
     "statistics": {
-      "title": "Download Statistics | Vix.cpp Registry Documentation",
-      "description": "Understand how the Vix.cpp Registry counts completed package downloads."
+      "title": "Download statistics | Vix.cpp Registry Documentation",
+      "description": "Understand what Registry download counts measure."
+    },
+    "reference": {
+      "title": "Commands and configuration | Vix.cpp Registry Documentation",
+      "description": "Find CLI commands, manifest fields and source links."
+    },
+    "api": {
+      "title": "HTTP API | Vix.cpp Registry Documentation",
+      "description": "See the supported public and account endpoints."
+    },
+    "troubleshooting": {
+      "title": "Troubleshooting | Vix.cpp Registry Documentation",
+      "description": "Diagnose common package, publication and trust failures."
     }
   }
 }

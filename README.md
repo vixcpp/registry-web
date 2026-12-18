@@ -31,6 +31,12 @@ The build creates route-specific HTML metadata for public documentation and for 
 
 Vue Router updates metadata when navigating without a page reload. The Vercel fallback for routes absent from the snapshot is `noindex` until a new snapshot is published; browser-side metadata cannot guarantee social previews or search indexing for those routes. Dashboard and authorization routes have `noindex` HTML and response headers. The canonical origin is always `https://registry.vixcpp.com`, including in previews and local builds.
 
+## Registry documentation
+
+The public `/docs` guide uses `src/docs/pages/*.md` for content and `src/docs/navigation.json` for chapter order, labels, and summaries. Keep `src/seo-pages.json` documentation entries in sync with that navigation; `npm test` checks routes, links, headings, code fence languages, and metadata. Use fenced `terminal` blocks for command transcripts and `cpp`, `toml`, `bash`, `yaml`, or `json` for source. Run `npm run dev` to edit content with Vite hot reload. Build generation writes route-specific HTML for each listed topic, while the Vue documentation page renders the same Markdown locally.
+
+The Registry guide is based on Vix 3.0.2. Verify CLI examples against the installed release and backend permissions before changing them. Do not put live credentials or unpublished package names in examples.
+
 ## Local HTTPS development
 
 The API requires an HTTPS frontend origin for secure same-site cookies. Run Vite with a locally trusted certificate and a matching isolated Registry configuration:
