@@ -1,10 +1,10 @@
-# Vix Registry frontend
+# Vix.cpp Registry frontend
 
-A new TypeScript/Vue frontend for the official Vix Registry. The application reads live data from the Registry API; it contains no mock packages, users or download counts. It is ready for local integration and a Vercel build, but the public service has not been deployed.
+A TypeScript/Vue frontend for the official Vix.cpp Registry, deployed at https://registry.vixcpp.com. The application reads live data from the Registry API; it contains no mock packages, users or download counts.
 
 ## Pages
 
-- Home: live Registry totals, popular packages and recent publications.
+- Home: package search, popular packages and recent publications.
 - Package listing: search, sorting and pagination.
 - Package and version details: verified README text, dependencies, installation command, versions and per-day download history.
 - Publisher profiles: public information and packages.
@@ -13,7 +13,7 @@ A new TypeScript/Vue frontend for the official Vix Registry. The application rea
 - Restricted administration: account and publisher suspension, discovery moderation and audit events.
 - Documentation: package installation, manifests, publishing, versions, publishers, CI tokens, private Registries and counting semantics.
 
-Package README Markdown is rendered through `marked` and sanitized with DOMPurify. Raw HTML forms, scripts, iframes, images and embeds are removed. Package homepage and repository links are restricted to ordinary HTTP(S) URLs without embedded credentials. The browser never receives GitHub OAuth credentials or signing keys. Sessions are host-only HttpOnly cookies managed by the API; mutations send a CSRF header and the browser's Origin.
+Package README Markdown is rendered through `marked` and sanitized with DOMPurify. Raw HTML forms, scripts, iframes, objects and embeds are removed. The package page accepts HTTPS README images, subject to the deployed Content Security Policy. Package homepage and repository links are restricted to ordinary HTTP(S) URLs without embedded credentials. The browser never receives GitHub OAuth credentials or signing keys. Sessions are host-only HttpOnly cookies managed by the API; mutations send a CSRF header and the browser's Origin.
 
 ## Build
 
@@ -23,7 +23,7 @@ npm test
 npm run build
 ```
 
-The test checks external link safety; the build typechecks with `vue-tsc` and produces static files under `dist/`. The lockfile is refreshed to current compatible Vue, DOMPurify and Vite patch releases. CI runs locked installation, tests and production build. Set `VITE_REGISTRY_API_URL=https://api.registry.vixcpp.com` in the Vercel production environment. This value is public client configuration, not a secret. The frontend's `vercel.json` includes SPA routing and response headers. Add `registry.vixcpp.com` as a custom domain in Vercel and use the exact DNS record it provides.
+The test checks external link safety; the build typechecks with `vue-tsc` and produces static files under `dist/`. The lockfile is refreshed to current compatible Vue, DOMPurify and Vite patch releases. CI runs locked installation, tests and production build. Set `VITE_REGISTRY_API_URL=https://api.registry.vixcpp.com` for a new production deployment. This value is public client configuration, not a secret. The frontend's `vercel.json` includes SPA routing and response headers. The production domain is `registry.vixcpp.com`.
 
 ## Local HTTPS development
 
