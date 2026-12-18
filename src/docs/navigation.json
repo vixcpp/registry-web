@@ -1,0 +1,9 @@
+[
+  {"chapter":"Getting started","pages":[["overview","Overview","Start here to understand packages, publishers and the Vix Toolchain."],["install","Your first package","Build and run a project with a real Registry library."]] },
+  {"chapter":"Packages and dependencies","pages":[["discover","Find packages","Search the catalog and assess package information."],["dependencies","Manage dependencies","Add, install, update and remove dependencies."],["versions","Versions and locks","Understand selection, lockfiles, lifecycle and offline use."]] },
+  {"chapter":"Create and publish","pages":[["library","Create a library","Build a native library and declare its package exports."],["publish","Publish a release","Prepare, authorize and verify an immutable package version."]] },
+  {"chapter":"Publishers and organizations","pages":[["publishers","Publishers and roles","Create namespaces, invite members and manage permissions."]] },
+  {"chapter":"Automation and security","pages":[["ci","CI and access tokens","Use scoped publication tokens in automation."],["security","Trust and integrity","Understand authenticated metadata, content verification and revocation."]] },
+  {"chapter":"Advanced usage","pages":[["private","Private Registries","Configure separate routing, trust and publication settings."],["statistics","Download statistics","Understand what Registry download counts measure."]] },
+  {"chapter":"Reference","pages":[["reference","Commands and configuration","Find CLI commands, manifest fields and source links."],["api","HTTP API","See the supported public and account endpoints."],["troubleshooting","Troubleshooting","Diagnose common package, publication and trust failures."]] }
+]
