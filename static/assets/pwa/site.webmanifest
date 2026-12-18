@@ -1,1 +1,1 @@
-{"name":"Vix Registry","short_name":"Registry","icons":[{"src":"/assets/pwa/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/pwa/icon-512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#162028","background_color":"#ffffff","display":"standalone"}
+{"name":"Vix.cpp Registry","short_name":"Registry","icons":[{"src":"/assets/pwa/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/pwa/icon-512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#111111","background_color":"#ffffff","display":"standalone"}
