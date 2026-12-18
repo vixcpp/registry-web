@@ -1,1 +1,15 @@
-{"name":"Vix.cpp Registry","short_name":"Registry","icons":[{"src":"/assets/pwa/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/pwa/icon-512.png","sizes":"512x512","type":"image/png"}],"theme_color":"#111111","background_color":"#ffffff","display":"standalone"}
+{
+  "name": "Vix.cpp Registry",
+  "short_name": "Vix.cpp",
+  "description": "The official package registry for the Vix.cpp ecosystem.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#111111",
+  "background_color": "#111111",
+  "icons": [
+    { "src": "/assets/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/pwa/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

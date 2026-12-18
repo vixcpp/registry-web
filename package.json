@@ -1,10 +1,12 @@
 {
   "name": "registry-web",
   "version": "0.1.0",
-  "description": "Public frontend for the official Vix Registry",
+  "description": "Public frontend for the official Vix.cpp Registry",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "postbuild": "node tools/build-seo.mjs",
+    "seo:refresh": "node tools/refresh-seo-catalog.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "vercel:build": "npm run build",
     "preview": "vite preview"

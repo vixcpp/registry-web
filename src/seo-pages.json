@@ -1,0 +1,50 @@
+{
+  "origin": "https://registry.vixcpp.com",
+  "image": "/assets/vix-registry-social.png",
+  "home": {
+    "title": "Vix.cpp Registry — C++ Package Registry",
+    "description": "Discover C++ packages, explore libraries, and manage package publishing with the official Vix.cpp Registry."
+  },
+  "browse": {
+    "title": "Browse Packages | Vix.cpp Registry",
+    "description": "Browse and search C++ packages available through the official Vix.cpp Registry."
+  },
+  "docs": {
+    "overview": {
+      "title": "Use the Registry | Vix.cpp Registry Documentation",
+      "description": "Learn how to use the official Vix.cpp Registry for native C++ packages."
+    },
+    "install": {
+      "title": "Install Packages | Vix.cpp Registry Documentation",
+      "description": "Add Registry packages to a native Vix.cpp project and work with verified package content."
+    },
+    "library": {
+      "title": "Create a Native Library | Vix.cpp Registry Documentation",
+      "description": "Prepare a native C++ library and its package manifest for the Vix.cpp ecosystem."
+    },
+    "publish": {
+      "title": "Publish a Package | Vix.cpp Registry Documentation",
+      "description": "Publish an immutable package version through the Vix.cpp CLI and Registry authorization workflow."
+    },
+    "versions": {
+      "title": "Versions and Locks | Vix.cpp Registry Documentation",
+      "description": "Understand Registry package versions, exact requirements, compatible updates, and vix.lock."
+    },
+    "publishers": {
+      "title": "Publishers and Organizations | Vix.cpp Registry Documentation",
+      "description": "Learn how publisher identities, organizations, members, and roles work in the Vix.cpp Registry."
+    },
+    "ci": {
+      "title": "CI Publication Tokens | Vix.cpp Registry Documentation",
+      "description": "Use scoped, expiring Registry tokens for authorized package publication in CI."
+    },
+    "private": {
+      "title": "Private Registries | Vix.cpp Registry Documentation",
+      "description": "Configure trusted private Registry endpoints and package publication for Vix.cpp."
+    },
+    "statistics": {
+      "title": "Download Statistics | Vix.cpp Registry Documentation",
+      "description": "Understand how the Vix.cpp Registry counts completed package downloads."
+    }
+  }
+}

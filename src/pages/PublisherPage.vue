@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, type CatalogPage } from '../api'
 import PackageList from '../components/PackageList.vue'
+import { setRouteSeoData } from '../seo'
 
 interface PublisherProfile { name: string; kind: string | null; description: string | null; created_at: number | null; packages: number; downloads: number; suspended: boolean }
 const route = useRoute()
@@ -10,16 +11,29 @@ const profile = ref<PublisherProfile | null>(null)
 const packages = ref<CatalogPage | null>(null)
 const error = ref('')
 const loading = ref(true)
-watch(() => route.fullPath, async () => {
+let requestId = 0
+watch(() => route.params.name, async () => {
+  const current = ++requestId
+  const path = route.path
   const name = encodeURIComponent(String(route.params.name))
-  loading.value = true; error.value = ''
+  loading.value = true; error.value = ''; profile.value = null; packages.value = null
+  setRouteSeoData(path, { indexable: false })
   try {
-    ;[profile.value, packages.value] = await Promise.all([
+    const [loadedProfile, loadedPackages] = await Promise.all([
       api<PublisherProfile>(`/api/v1/catalog/publishers/${name}`),
       api<CatalogPage>(`/api/v1/catalog?publisher=${name}`)
     ])
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : 'Publisher unavailable' }
-  finally { loading.value = false }
+    if (current !== requestId) return
+    profile.value = loadedProfile; packages.value = loadedPackages
+    setRouteSeoData(path, {
+      title: `${loadedProfile.name} | Vix.cpp Registry`,
+      description: loadedProfile.description ||
+        `Explore packages published by ${loadedProfile.name} on the official Vix.cpp Registry.`,
+      indexable: true,
+    })
+  } catch (cause) {
+    if (current === requestId) error.value = cause instanceof Error ? cause.message : 'Publisher unavailable'
+  } finally { if (current === requestId) loading.value = false }
 }, { immediate: true })
 </script>
 

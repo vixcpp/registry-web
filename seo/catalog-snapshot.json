@@ -1,0 +1,23 @@
+{
+  "source": "https://api.registry.vixcpp.com",
+  "packages": [
+    {
+      "publisher": "gaspardkirira",
+      "name": "hello-lib",
+      "description": "A simple C++ greeting library.",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "state": "published",
+          "description": "A simple C++ greeting library."
+        }
+      ]
+    }
+  ],
+  "publishers": [
+    {
+      "name": "gaspardkirira",
+      "description": null
+    }
+  ]
+}

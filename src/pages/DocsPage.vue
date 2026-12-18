@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import pages from '../seo-pages.json'
+import { setRouteSeoData } from '../seo'
 const route = useRoute()
 const topics: Record<string, { title: string; paragraphs: string[]; code?: string }> = {
   overview: { title: 'Use the Registry', paragraphs: [
@@ -36,6 +38,13 @@ const topics: Record<string, { title: string; paragraphs: string[]; code?: strin
     'Shared content digests are attributed only through a package-version URL. Legacy digest-only requests are not counted. Downloads do not represent unique people or installations.' ] }
 }
 const active = computed(() => topics[String(route.params.topic || 'overview')])
+watchEffect(() => {
+  const topic = String(route.params.topic || 'overview')
+  const entry = (pages.docs as Record<string, { title: string; description: string }>)[topic]
+  setRouteSeoData(route.path, entry
+    ? { title: entry.title, description: entry.description, indexable: true }
+    : { indexable: false })
+})
 </script>
 
 <template>

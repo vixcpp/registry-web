@@ -25,6 +25,12 @@ npm run build
 
 The test checks external link safety; the build typechecks with `vue-tsc` and produces static files under `dist/`. The lockfile is refreshed to current compatible Vue, DOMPurify and Vite patch releases. CI runs locked installation, tests and production build. Set `VITE_REGISTRY_API_URL=https://api.registry.vixcpp.com` for a new production deployment. This value is public client configuration, not a secret. The frontend's `vercel.json` includes SPA routing and response headers. The production domain is `registry.vixcpp.com`.
 
+## Search metadata
+
+The build creates route-specific HTML metadata for public documentation and for the packages, versions, and publishers in `seo/catalog-snapshot.json`. It also creates `sitemap.xml`. The build never contacts the Registry API. Refresh the public snapshot with `npm run seo:refresh` after package publication or profile changes, then rebuild and deploy. The refresh checks that it received the complete paginated catalog before replacing the snapshot. Publishers without a listed package cannot be enumerated through the catalog API and are omitted from the sitemap.
+
+Vue Router updates metadata when navigating without a page reload. The Vercel fallback for routes absent from the snapshot is `noindex` until a new snapshot is published; browser-side metadata cannot guarantee social previews or search indexing for those routes. Dashboard and authorization routes have `noindex` HTML and response headers. The canonical origin is always `https://registry.vixcpp.com`, including in previews and local builds.
+
 ## Local HTTPS development
 
 The API requires an HTTPS frontend origin for secure same-site cookies. Run Vite with a locally trusted certificate and a matching isolated Registry configuration:

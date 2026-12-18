@@ -6,18 +6,21 @@ import PublisherPage from './pages/PublisherPage.vue'
 import DashboardPage from './pages/DashboardPage.vue'
 import AuthorizePage from './pages/AuthorizePage.vue'
 import DocsPage from './pages/DocsPage.vue'
+import { routeSeoChanged } from './seo'
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: HomePage },
-    { path: '/packages', component: BrowsePage },
-    { path: '/:publisher/:package', component: PackagePage },
-    { path: '/:publisher/:package/versions/:version', component: PackagePage },
-    { path: '/publishers/:name', component: PublisherPage },
-    { path: '/dashboard', component: DashboardPage },
-    { path: '/authorize', component: AuthorizePage },
-    { path: '/docs/:topic?', component: DocsPage },
+    { name: 'home', path: '/', component: HomePage },
+    { name: 'browse', path: '/packages', component: BrowsePage },
+    { name: 'package', path: '/:publisher/:package', component: PackagePage },
+    { name: 'package-version', path: '/:publisher/:package/versions/:version', component: PackagePage },
+    { name: 'publisher', path: '/publishers/:name', component: PublisherPage },
+    { name: 'dashboard', path: '/dashboard', component: DashboardPage },
+    { name: 'authorize', path: '/authorize', component: AuthorizePage },
+    { name: 'docs', path: '/docs/:topic?', component: DocsPage },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })
+router.afterEach(to => routeSeoChanged(to))
+export default router

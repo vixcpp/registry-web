@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /authorize
+
+Sitemap: https://registry.vixcpp.com/sitemap.xml

@@ -6,6 +6,7 @@ import DOMPurify from 'dompurify'
 import { ApiError, api, formatDate, mutation, type PackageDetails, type PackageVersion, type Publisher } from '../api'
 import { account } from '../session'
 import { safeExternalUrl } from '../links'
+import { setRouteSeoData } from '../seo'
 
 type Section = 'overview' | 'versions' | 'dependencies' | 'downloads' | 'manage'
 type Heading = { id: string; label: string; depth: number }
@@ -66,6 +67,20 @@ watch(() => [account.value?.id, account.value?.administrator, details.value?.pub
 
 const selected = computed<PackageVersion | null>(() => details.value?.versions.find(item =>
   item.version === (route.params.version || details.value?.latest_version)) || null)
+watch(() => [route.path, loading.value, details.value, selected.value, error.value], () => {
+  const path = route.path
+  const identity = `${String(route.params.publisher)}/${String(route.params.package)}`
+  if (loading.value || !details.value || details.value.identity !== identity || !selected.value) {
+    setRouteSeoData(path, { indexable: false })
+    return
+  }
+  setRouteSeoData(path, {
+    title: `${details.value.identity}${route.params.version ? ` ${selected.value.version}` : ''} | Vix.cpp Registry`,
+    description: selected.value.description || details.value.description ||
+      `Explore ${details.value.identity} on the official Vix.cpp Registry.`,
+    indexable: selected.value.state === 'published' || selected.value.state === 'deprecated',
+  })
+}, { immediate: true })
 const isLatest = computed(() => !!selected.value && selected.value.version === details.value?.latest_version)
 const canManage = computed(() => !!account.value && !permissionLoading.value &&
   (account.value.administrator || membershipAllowsManagement.value))
